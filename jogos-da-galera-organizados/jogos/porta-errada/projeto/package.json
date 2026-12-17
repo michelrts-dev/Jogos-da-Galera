@@ -1,0 +1,13 @@
+{
+  "name": "porta-errada",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "solve": "node scripts/solve-level.js",
+    "e2e": "node e2e/game.cjs",
+    "package": "scripts/package.sh itch && scripts/package.sh newgrounds && scripts/package.sh crazygames",
+    "check:publish": "npm run package && node e2e/publish.cjs",
+    "media": "npm run package && node scripts/media.cjs"
+  }
+}

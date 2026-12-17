@@ -1,0 +1,15 @@
+{
+  "name": "carreto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "report": "node scripts/bot-report.js",
+    "build:daily": "node scripts/bot-report.js --write",
+    "e2e": "node e2e/round.cjs && node e2e/m2.cjs",
+    "package": "scripts/package.sh itch && scripts/package.sh newgrounds && scripts/package.sh crazygames",
+    "check:publish": "npm run package && node e2e/publish.cjs",
+    "media": "npm run package && node scripts/media.cjs",
+    "launch": "node scripts/launch.js"
+  }
+}

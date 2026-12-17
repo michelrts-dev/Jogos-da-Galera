@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Porta Errada</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; --night: #11151f; --ink: #11151f; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: #fff; }
+    /* Pedido do CrazyGames: toque longo ou duplo não seleciona a página nem abre a lupa. */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    textarea { -webkit-user-select: text; user-select: text; box-sizing: border-box; width: 100%; font: 16px system-ui, sans-serif; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+    button { font: inherit; font-weight: 700; min-width: 48px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+    button:focus-visible { outline: 3px solid #ffb000; outline-offset: 2px; }
+    button.icon { padding: 0; background: transparent; color: #fff; font-size: 22px; }
+    #hud { position: fixed; top: 0; left: 12px; right: 4px; height: 52px; display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 18px; text-shadow: 0 1px 2px #000; z-index: 1; }
+    #level { flex: 1; }
+    #deaths { margin-right: 8px; }
+    #deaths.blink { animation: blink 0.35s; }
+    @keyframes blink { 50% { color: #ff5c5c; transform: scale(1.35); } }
+    #caption { position: fixed; top: 18%; left: 0; right: 0; text-align: center; font-size: 26px; font-weight: 900; text-shadow: 0 2px 4px #000; pointer-events: none; z-index: 1; }
+    #caption.pop { animation: pop 0.3s ease-out; }
+    @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+    #offers { position: fixed; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 8px; z-index: 2; }
+    #dev { position: fixed; bottom: 6px; left: 12px; font-size: 12px; opacity: 0.7; }
+    #keys-hint { position: fixed; top: 34%; left: 0; right: 0; text-align: center; font-size: 20px; font-weight: 700; opacity: 0.8; pointer-events: none; }
+    body.touch #keys-hint { display: none; }
+    @media (pointer: coarse) { #keys-hint { display: none; } } /* celular: os botões de toque é que valem */
+    #touch { display: none; }
+    body.touch #touch { display: block; }
+    #touch button { position: fixed; bottom: 20px; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 24px; touch-action: none; z-index: 2; }
+    #t-left { left: 12px; }
+    #t-right { left: 72px; }
+    #t-jump { right: 20px; width: 72px !important; height: 72px !important; }
+    body.touch #offers { bottom: 96px; }
+    #end, #rotate { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 28px; font-weight: 800; background: rgba(17, 21, 31, 0.92); z-index: 3; }
+    #end .row { display: flex; gap: 8px; }
+    #rotate { display: none; }
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+    dialog { max-width: min(92vw, 420px); padding: 20px; border: 0; border-radius: 16px; color: var(--ink); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    dialog button { display: block; width: 100%; margin: 8px 0; background: #e6e9f0; }
+    #levels { width: min(92vw, 420px); box-sizing: border-box; }
+    #level-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; }
+    #level-list button { margin: 0; font-size: 14px; line-height: 1.2; padding: 6px; }
+    #toast { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; padding: 10px 18px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; z-index: 4; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas tabindex="0"></canvas>
+  <div id="hud">
+    <span id="level"></span>
+    <span id="deaths"></span>
+    <button id="mute" class="icon"></button>
+    <button id="menu-btn" class="icon">☰</button>
+  </div>
+  <div id="caption" aria-live="polite"></div>
+  <div id="keys-hint"></div>
+  <div id="offers"><button id="skip" hidden></button><button id="checkpoint" hidden></button></div>
+  <div id="dev" hidden></div>
+  <div id="touch">
+    <button id="t-left">◀</button>
+    <button id="t-right">▶</button>
+    <button id="t-jump">▲</button>
+  </div>
+  <div id="end" hidden>
+    <div id="end-text"></div>
+    <div class="row"><button class="share"></button><button class="open-levels"></button></div>
+  </div>
+  <div id="rotate"></div>
+  <dialog id="menu">
+    <button class="close" data-t="resume"></button>
+    <button class="open-levels" data-t="levels"></button>
+    <button class="share" data-t="share"></button>
+  </dialog>
+  <dialog id="levels">
+    <div id="level-list"></div>
+    <button class="close" data-t="close"></button>
+  </dialog>
+  <dialog id="manual">
+    <p data-t="copyManual"></p>
+    <textarea readonly rows="4"></textarea>
+    <button class="close" data-t="close"></button>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

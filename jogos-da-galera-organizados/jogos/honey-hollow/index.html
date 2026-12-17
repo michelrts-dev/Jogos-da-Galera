@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Honey Hollow</title>
+<meta name="claude:search" content="Honey Hollow is a small idle clicker game about running a bee farm. Tap the hive to collect honey, buy bees, flower patches and labs that make honey on their own, and earn royal jelly by starting a new colony. Warm honey-yellow cartoon style with a big hive in the middle, similar to incremental tycoon games.">
+<style>
+@font-face{font-family:Fredoka;font-weight:400;font-display:swap;src:url(fonts/fredoka-400.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-700.woff2) format('woff2')}
+:root{color-scheme:light;--bg:#f5b301;--bg2:#ffd34d;--ink:#2b1a0b;--card:#fff4d1;--acc:#e0457b;--mute:#7a5a2a}
+@media(prefers-color-scheme:dark){:root{--bg:#3a2606;--bg2:#5a3c0c;--ink:#fff1cc;--card:#2a1c06;--acc:#ff6b9a;--mute:#d8b779}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+main{max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;min-height:100%}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;color:#fff;text-shadow:0 4px 0 #a35b00,0 9px 18px rgba(0,0,0,.25);letter-spacing:.5px;animation:wob 4s ease-in-out infinite}
+.left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.big{font-size:clamp(30px,6vw,44px);font-weight:700;color:#fff;text-shadow:0 3px 0 #a35b00}
+.rate{color:var(--mute);font-size:17px;font-weight:600}
+#hive{width:min(78vw,340px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;animation:breathe 2.6s ease-in-out infinite}
+#hive svg{width:100%;height:100%;transition:transform .08s;filter:drop-shadow(0 10px 0 rgba(107,61,0,.25))}
+#hive:active svg{transform:scale(.94)}
+#hive:focus-visible{outline:4px solid var(--acc);outline-offset:6px;border-radius:50%}
+.pop{position:fixed;pointer-events:none;font-weight:700;font-size:26px;color:var(--acc);text-shadow:0 2px 0 #fff;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.shop{background:var(--card);border-radius:20px;padding:22px 14px 14px;display:flex;flex-direction:column;gap:8px;align-self:start;position:relative}
+button{font:inherit;color:inherit;cursor:pointer}
+.tabs,.buyamt{display:flex;gap:6px}
+.buyamt[hidden]{display:none}
+.tabs button,.buyamt button{flex:1;min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:12px;font-weight:600}
+#list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:64px;padding:8px 10px;border-radius:14px;color:#2b1a0b}
+.item:disabled{opacity:.55;filter:grayscale(.5);cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.item .ic{font-size:26px;width:46px;height:50px;display:grid;place-items:center;background:#fff;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.item b{display:block;font-size:17px}
+.item small{font-size:13px;opacity:.85}
+.item .own{font-size:24px;font-weight:700;opacity:.7}
+.prest{font-size:15px;color:var(--mute);padding:4px}
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:5}
+.modal[hidden]{display:none}
+.modal>div{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:360px;text-align:center}
+.modal h3{margin:0 0 8px;font-size:26px}
+.modal button{margin-top:14px;min-height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:18px}
+.goal{width:min(100%,420px);background:var(--card);border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left}
+.goal small{grid-column:1;color:var(--mute);font-size:13px}
+.goal .bar{grid-column:1/-1;height:12px;border:2px solid #6b3d00;border-radius:8px;background:var(--bg2);overflow:hidden}
+.goal .bar i{display:block;height:100%;width:0;transition:width .3s;background:repeating-linear-gradient(-45deg,var(--acc) 0 10px,#ff8fb3 10px 20px);background-size:28px 28px;animation:stripes 1s linear infinite}
+#claim{grid-row:1/3;grid-column:2;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
+#claim:disabled{opacity:.35;cursor:default}
+#gold{position:fixed;z-index:4;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:radial-gradient(#fff6b0,#ffc400);font-size:34px;box-shadow:0 0 24px #ffd400;animation:bob 1s ease-in-out infinite alternate}
+#gold[hidden]{display:none}
+@keyframes bob{to{transform:translateY(-12px) rotate(8deg)}}
+#hive .orb{transform-box:view-box;transform-origin:100px 100px;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 14px var(--acc))}}
+.tip{min-height:26px;font-weight:600;color:var(--acc)}
+body[data-tip="1"] #hive svg{animation:glow 1.2s ease-in-out infinite}
+body[data-tip="2"] .item[data-g="0"]{animation:glow 1.2s ease-in-out infinite;outline:3px solid var(--acc)}
+#mute{border:2px solid var(--mute);background:none;border-radius:10px;min-height:44px;padding:0 14px;margin-left:8px;color:var(--mute)}
+footer{grid-column:1/-1;text-align:center;font-size:13px;color:var(--mute)}
+
+/* look: cartoon honeycomb world */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23fff' stroke-opacity='.18' stroke-width='2'/%3E%3C/svg%3E"),radial-gradient(circle at 30% 20%,var(--bg2),var(--bg) 65%);background-attachment:fixed;animation:drift 60s linear infinite}
+@keyframes drift{to{background-position:56px 97px,0 0}}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(3px 3px at 12% 30%,#fff9 50%,#0000),radial-gradient(2px 2px at 78% 18%,#fffa 50%,#0000),radial-gradient(3px 3px at 60% 70%,#fff8 50%,#0000),radial-gradient(2px 2px at 30% 85%,#fff9 50%,#0000),radial-gradient(3px 3px at 90% 60%,#fff8 50%,#0000);animation:pollen 14s ease-in-out infinite alternate}
+@keyframes pollen{to{transform:translate(20px,-40px)}}
+@keyframes wob{50%{transform:rotate(-2deg) scale(1.03)}}
+.bump{display:inline-block;animation:bump .18s ease-out}
+@keyframes bump{50%{transform:scale(1.08)}}
+@keyframes breathe{50%{transform:scale(1.025) translateY(-3px)}}
+#hive.squash svg{animation:squash .2s ease-out}
+@keyframes squash{40%{transform:scale(1.08,.9)}70%{transform:scale(.96,1.05)}}
+.spark{position:fixed;width:14px;height:16px;pointer-events:none;background:#ffd21f;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:fly .7s ease-out forwards;z-index:3}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.3);opacity:0}}
+.shop,.goal,.modal>div{border:3px solid #6b3d00;box-shadow:0 6px 0 #6b3d00}
+.shop::before{content:'';position:absolute;left:18px;right:18px;top:-3px;height:14px;background:radial-gradient(circle at 10px 0,#e89b00 9px,#0000 10px) 0 0/34px 14px repeat-x}
+.tabs button,.buyamt button{border-color:#6b3d00;transition:transform .1s}
+.tabs button:active,.buyamt button:active{transform:translateY(2px)}
+.tabs button[aria-pressed=true],.buyamt button[aria-pressed=true]{background:#e89b00;color:#fff;border-color:#6b3d00;box-shadow:inset 0 -3px 0 #a35b00}
+.item{position:relative;overflow:hidden;border:2px solid #6b3d00;box-shadow:0 4px 0 #6b3d00;transition:transform .12s,box-shadow .12s;background:linear-gradient(#ffe27a,#ffd34d)}
+.item:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 0 #6b3d00}
+.item:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #6b3d00}
+.item:not(:disabled)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#0000 40%,#fff8 50%,#0000 60%) -150% 0/250% 100% no-repeat;animation:shine 3s ease-in-out infinite;pointer-events:none}
+@keyframes shine{60%,100%{background-position:150% 0}}
+.item.flash{animation:flash .45s ease-out}
+@keyframes flash{30%{transform:scale(1.04);background:#fff}}
+@keyframes stripes{to{background-position:28px 0}}
+#claim:not(:disabled){animation:pulse 1s ease-in-out infinite;box-shadow:0 4px 0 #a02a55}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.modal{backdrop-filter:blur(4px)}
+.modal:not([hidden])>div{animation:popin .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+.modal button{box-shadow:0 4px 0 #a02a55}
+.tip:not(:empty){background:#fff;border:2px solid var(--acc);border-radius:20px;padding:4px 14px;animation:bob 1s ease-in-out infinite alternate}
+#hive .wings{transform-box:fill-box;transform-origin:center bottom;animation:flap .12s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(.55)}}
+.pollen{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-weight:600;font-size:15px}
+.pollen b{color:var(--acc)}
+.boost{background:#fff;color:#2b1a0b;border:2px solid var(--acc);border-radius:12px;padding:2px 10px}
+@media(prefers-reduced-motion:reduce){body,body::before,h1,#hive,#hive svg,#hive .orb,#hive .wings,#gold,.pop,.spark,.item,.item::after,.goal .bar i,#claim,.modal>div,.tip,.bump{animation:none!important}.spark{display:none}.pop{opacity:0}#hive:active svg{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="left">
+    <h1>Honey Hollow</h1>
+    <div class="tip" id="tip" aria-live="polite"></div>
+    <div class="big"><span id="honey">0</span> honey</div>
+    <div class="rate"><span id="rate">0</span> per second</div>
+    <button id="hive" aria-label="Collect honey">
+      <svg viewBox="0 -10 200 210" aria-hidden="true" overflow="visible">
+        <defs>
+          <g id="bee"><ellipse rx="11" ry="8" fill="#ffd21f" stroke="#2b1a0b" stroke-width="2"/><path d="M-3 -8v16M3 -8v16" stroke="#2b1a0b" stroke-width="3"/><g class="wings"><ellipse cx="-4" cy="-11" rx="6" ry="5" transform="rotate(-20 -4 -11)" fill="#fffc" stroke="#2b1a0b" stroke-width="1.5"/><ellipse cx="4" cy="-11" rx="6" ry="5" transform="rotate(20 4 -11)" fill="#fffc" stroke="#2b1a0b" stroke-width="1.5"/></g><circle cx="-7" cy="-1" r="1.6" fill="#2b1a0b"/></g>
+          <g id="flower"><g fill="#fff"><circle cy="-7" r="5"/><circle cx="7" r="5"/><circle cy="7" r="5"/><circle cx="-7" r="5"/></g><circle r="4.5" fill="#e0457b"/></g>
+        </defs>
+        <ellipse cx="100" cy="186" rx="60" ry="8" fill="#0002"/>
+        <path d="M100 18 C60 18 40 50 40 70 L36 150 C36 172 70 182 100 182 C130 182 164 172 164 150 L160 70 C160 50 140 18 100 18Z" fill="#e89b00" stroke="#6b3d00" stroke-width="5"/>
+        <g fill="none" stroke="#6b3d00" stroke-width="5" stroke-linecap="round">
+          <path d="M46 62 Q100 74 154 62"/><path d="M41 92 Q100 106 159 92"/><path d="M38 122 Q100 138 162 122"/><path d="M37 152 Q100 168 163 152"/>
+        </g>
+        <ellipse cx="100" cy="140" rx="18" ry="14" fill="#3a1f00"/>
+        <g id="flowers"></g>
+        <g id="crown" display="none"><path d="M78 22 L84 2 L93 14 L100 -2 L107 14 L116 2 L122 22Z" fill="#ffd21f" stroke="#6b3d00" stroke-width="3"/></g>
+        <g id="swarm"></g>
+      </svg>
+    </button>
+    <div class="rate">Tap the hive: +<span id="click">1</span> per tap</div>
+    <div class="pollen"><span>Pollen: <b id="pollen">0</b> · next in <span id="pnext">5:00</span></span><span id="boosts"></span></div>
+    <div class="goal"><b id="goal" aria-live="polite"></b><small id="goalP"></small><button id="claim" disabled>Claim</button><div class="bar"><i id="goalBar"></i></div></div>
+  </section>
+
+  <section class="shop">
+    <div class="tabs" role="group" aria-label="Shop section">
+      <button id="tBuild" aria-pressed="true">Colony</button>
+      <button id="tUp" aria-pressed="false">Upgrades</button>
+      <button id="tPol" aria-pressed="false">Pollen</button>
+    </div>
+    <div class="buyamt" id="amts" role="group" aria-label="Buy amount">
+      <button data-n="1" aria-pressed="true">x1</button><button data-n="10" aria-pressed="false">x10</button><button data-n="max" aria-pressed="false">Max</button>
+    </div>
+    <div id="list"></div>
+    <div class="prest" id="prest"></div>
+  </section>
+  <footer>Progress saves automatically on this device. <button id="mute" aria-pressed="false">Sound on</button></footer>
+</main>
+
+<button id="gold" hidden aria-label="Golden bee: tap for a honey bonus">🐝</button>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
+  <div><h3 id="mT"></h3><p id="mB"></p><button id="mOk">Collect</button></div>
+</div>
+
+<script>
+{
+// Portal adapter: no-op for CrazyGames Basic Launch (no SDK needed). Swap in SDK calls at Full Launch.
+const Portal = { loadingDone(){}, gameplayStart(){}, gameplayStop(){} };
+
+// pollen: earned once per 5 minutes of active play; cheapest item costs 2 so the first buy lands around minute 10, kept across New Queen resets
+const POLLEN_EVERY = 300;
+const BOOSTS = [
+  {id:'rush',    n:'Honey Rush',    ic:'⚡', c:2, d:300, t:'x2 honey production for 5 minutes'},
+  {id:'fingers', n:'Busy Fingers',  ic:'👆', c:2, d:300, t:'x5 tap power for 5 minutes'},
+  {id:'warp',    n:'Time Warp',     ic:'⏳', c:4, t:'Get 30 minutes of production now'},
+];
+const PERMS = [
+  {id:'nectar', n:'Royal Nectar', ic:'🍯', c:5, max:20, t:'+25% honey production forever'},
+  {id:'naps',   n:'Cozy Hives',   ic:'🌙', c:4, max:5,  t:'+10% offline earnings forever'},
+  {id:'lucky',  n:'Lucky Bees',   ic:'🍀', c:4, max:5,  t:'Golden bees give +50% more'},
+];
+const R = 1.15, KEY = 'honeyhollow.v1', OFFLINE_CAP = 8*3600, OFFLINE_RATE = .5;
+const GENS = [
+  {id:'bee',   n:'Worker Bee',      ic:'🐝', c:15,     r:.1},
+  {id:'flow',  n:'Flower Patch',    ic:'🌼', c:100,    r:1},
+  {id:'box',   n:'Hive Box',        ic:'📦', c:1100,   r:8},
+  {id:'farm',  n:'Bee Farm',        ic:'🏡', c:12000,  r:47},
+  {id:'lab',   n:'Nectar Lab',      ic:'🧪', c:130000, r:260},
+  {id:'royal', n:'Royal Garden',    ic:'👑', c:1.4e6,  r:1400},
+  {id:'sun',   n:'Sunflower Field', ic:'🌻', c:2e7,    r:7800},
+  {id:'moon',  n:'Moonlight Grove', ic:'🌙', c:3.3e8,  r:44000},
+];
+
+// building upgrades: tier k unlocks at UP_AT[k] owned, costs base cost x UP_COST[k], doubles that building
+const UP_AT = [10,25,50,100], UP_COST = [10,50,500,5000], UP_NAME = ['Busy','Swift','Golden','Legendary'];
+// goals in order; after the list, endless "make X honey" goals
+const MIS = [['tap',30],['own','bee',3],['own','flow',1],['own','flow',5],['own','box',1],['own','flow',10],['up',1],['own','bee',10],['run',1e4],['own','box',10],['own','farm',1],['up',3],['own','farm',5],['run',2e5],['own','lab',1],['own','bee',25],['run',1e6],['own','lab',5],['own','royal',1],['run',3e6]];
+const fresh = () => ({honey:0, run:0, jelly:0, own:{}, up:{}, glove:0, taps:0, mi:0, mute:false, pollen:0, pt:0, bst:{}, perm:{}, last:Date.now(), day:'', streak:0});
+let S = fresh(), amt = 1, tab = 'build';
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch(e) {}
+const save = () => { S.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const SUF = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+const fmt = x => { if (x < 1000) return x < 10 ? String(+x.toFixed(1)) : Math.floor(x).toString(); const i = Math.min(SUF.length-1, Math.floor(Math.log10(+x.toPrecision(3))/3)); return (x/10**(i*3)).toFixed(2).replace(/\.?0+$/,'') + SUF[i]; };   // toPrecision: 999,999 shows 1M, not 1000K
+
+const owned = g => S.own[g.id] || 0;
+const lvl = id => S.perm[id] || 0;
+const on = id => (S.bst[id] || 0) > Date.now();
+const permCost = p => p.c * (lvl(p.id) + 1);
+const mult = () => (1 + .1*S.jelly) * (1 + .25*lvl('nectar')) * (on('rush') ? 2 : 1);
+const tier = g => S.up[g.id] || 0;
+const genRate = g => g.r * owned(g) * 2**Math.floor(owned(g)/25) * 2**tier(g);   // x2 every 25 owned, x2 per upgrade
+const upCost = g => g.c * UP_COST[tier(g)];
+const upReady = g => tier(g) < UP_AT.length && owned(g) >= UP_AT[tier(g)];
+const upTotal = () => Object.values(S.up).reduce((a,b) => a + b, 0);
+const rate = () => GENS.reduce((a,g) => a + genRate(g), 0) * mult();
+const clickVal = () => (2**S.glove * mult() + rate()*.02) * (on('fingers') ? 5 : 1);
+const cost = (g, n) => g.c * R**owned(g) * (R**n - 1)/(R - 1);
+const maxBuy = g => Math.max(0, Math.floor(Math.log(S.honey*(R-1)/(g.c*R**owned(g)) + 1)/Math.log(R) + 1e-9));
+const gloveCost = () => 50 * 8**S.glove;
+const JELLY_AT = 3e6;   // tuned by simulation: first New Queen at about 12 to 15 minutes
+const jellyGain = () => Math.floor(Math.sqrt(S.run/JELLY_AT));
+const earn = x => { S.honey += x; S.run += x; };
+
+const plural = n => /(ch|x)$/.test(n) ? n + 'es' : n + 's';
+const mission = () => MIS[S.mi] || ['run', JELLY_AT * 3**(S.mi - MIS.length + 1)];
+const misText = ([k,a,b]) => k === 'tap' ? `Tap the hive ${a} times` : k === 'own' ? `Own ${b} ${(n => b > 1 ? plural(n) : n)(GENS.find(g => g.id === a).n)}` : k === 'up' ? `Buy ${a} building upgrade${a > 1 ? 's' : ''}` : `Make ${fmt(a)} honey this colony`;
+const misProg = ([k,a,b]) => k === 'tap' ? [S.taps, a] : k === 'own' ? [S.own[a] || 0, b] : k === 'up' ? [upTotal(), a] : [S.run, a];
+const misReward = () => Math.max(50, rate()*120);   // two minutes of production
+
+// self-checks for the economy math
+console.assert(Math.abs(cost({id:'_',c:10},2) - (10 + 10*R)) < 1e-9, 'cost of 2 units is a geometric sum');
+console.assert(BOOSTS.every(x => x.c > 0) && PERMS.every(x => x.max > 0), 'pollen shop data');
+console.assert(fmt(1500) === '1.5K' && fmt(2e9) === '2B' && fmt(7) === '7' && fmt(999999) === '1M' && fmt(999.4e6) === '999.4M', 'number format');
+
+// sounds are synthesized, so there are no audio files to load
+let ac;
+const tone = (f, t0, d = .08, type = 'triangle', vol = .12) => {
+  if (S.mute) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch(e) {}
+};
+['touchend','click'].forEach(t => document.addEventListener(t, () => { if (ac && ac.state !== 'running') ac.resume(); }));
+const sfx = {
+  tap: () => tone(480 + Math.random()*120, 0, .06),
+  buy: () => { tone(660, 0); tone(880, .07); },
+  claim: () => [523, 659, 784].forEach((f,i) => tone(f, i*.08, .12)),
+  gold: () => [784, 988, 1175, 1568].forEach((f,i) => tone(f, i*.06, .14, 'sine')),
+};
+const $ = id => document.getElementById(id);
+const modal = (t, b, ok, label='Collect') => { $('mT').textContent = t; $('mB').textContent = b; $('mOk').textContent = label; $('modal').hidden = false; $('mOk').focus(); $('mOk').onclick = () => { $('modal').hidden = true; ok && ok(); render(); save(); }; };
+
+let lastHtml = '', lastScene = '', pressing = false;
+$('list').addEventListener('pointerdown', () => { pressing = true; });
+['pointerup','pointercancel'].forEach(t => addEventListener(t, () => { pressing = false; }));
+// the hive shows the colony: one flying bee per few buildings, flowers for patches, a crown after the first New Queen
+function scene(){
+  const all = GENS.reduce((a,g) => a + owned(g), 0), bees = Math.min(14, 1 + Math.ceil(Math.sqrt(all*2))), fl = Math.min(7, owned(GENS[1]));
+  const key = bees + '/' + fl + '/' + (S.jelly > 0);
+  if (key === lastScene) return; lastScene = key;
+  $('swarm').innerHTML = Array.from({length: bees}, (_, i) => `<g class="orb" style="animation-duration:${6 + (i*7)%9}s;animation-delay:-${i*1.3}s${i%2 ? ';animation-direction:reverse' : ''}"><use href="#bee" transform="translate(${100 + 62 + (i*13)%30} ${100 - 20 + (i*17)%40}) scale(${.6 + (i%3)*.15}${i%2 ? ' 1' : ' -1'})"/></g>`).join('');
+  $('flowers').innerHTML = Array.from({length: fl}, (_, i) => `<use href="#flower" transform="translate(${30 + i*23} ${188 - (i%2)*6}) scale(.8)"/>`).join('');
+  $('crown').setAttribute('display', S.jelly > 0 ? 'inline' : 'none');
+}
+function render(){
+  $('honey').textContent = fmt(S.honey);
+  $('rate').textContent = fmt(rate());
+  $('click').textContent = fmt(clickVal());
+  $('amts').hidden = tab !== 'build';
+  let html;
+  if (tab === 'build') {
+    html = GENS.map((g,i) => {
+      const n = amt === 'max' ? Math.max(1, maxBuy(g)) : amt, c = cost(g,n);
+      const locked = i > 0 && owned(GENS[i-1]) === 0 && owned(g) === 0;
+      return locked ? '' : `<button class="item" data-g="${i}" data-n="${n}" ${S.honey < c ? 'disabled' : ''}>
+        <span class="ic" aria-hidden="true">${g.ic}</span>
+        <span><b>${g.n}${amt !== 1 ? ' ×'+n : ''}</b><small>${fmt(c)} honey · +${fmt(g.r*mult())}/s each</small></span>
+        <span class="own" aria-label="owned">${owned(g)}</span></button>`;
+    }).join('');
+  } else if (tab === 'pollen') {
+    const left = id => { const s = Math.ceil(((S.bst[id] || 0) - Date.now())/1000); return s > 0 ? ` · active ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` : ''; };
+    html = '<div class="prest">Boosts</div>' + BOOSTS.map(x => `<button class="item" data-b="${x.id}" ${S.pollen < x.c ? 'disabled' : ''}>
+        <span class="ic" aria-hidden="true">${x.ic}</span>
+        <span><b>${x.n}</b><small>${x.c} pollen · ${x.t}${x.d ? left(x.id) : ''}</small></span>
+        <span class="own"></span></button>`).join('')
+      + '<div class="prest">Forever</div>' + PERMS.map(x => { const maxed = lvl(x.id) >= x.max; return `<button class="item" data-p="${x.id}" ${maxed || S.pollen < permCost(x) ? 'disabled' : ''}>
+        <span class="ic" aria-hidden="true">${x.ic}</span>
+        <span><b>${x.n}</b><small>${maxed ? 'Maxed' : permCost(x) + ' pollen'} · ${x.t}</small></span>
+        <span class="own">${lvl(x.id)}</span></button>`; }).join('');
+  } else {
+    html = GENS.filter(upReady).map(g => `<button class="item" data-u="${g.id}" ${S.honey < upCost(g) ? 'disabled' : ''}>
+        <span class="ic" aria-hidden="true">${g.ic}</span>
+        <span><b>${UP_NAME[tier(g)]} ${plural(g.n)}</b><small>${fmt(upCost(g))} honey · doubles ${g.n} output</small></span>
+        <span class="own">${tier(g)}</span></button>`).join('') + `<button class="item" id="glove" ${S.honey < gloveCost() ? 'disabled' : ''}>
+        <span class="ic" aria-hidden="true">🧤</span>
+        <span><b>Beekeeper Gloves</b><small>${fmt(gloveCost())} honey · doubles tap power</small></span>
+        <span class="own">${S.glove}</span></button>
+      <button class="item" id="queen" ${jellyGain() < 1 ? 'disabled' : ''}>
+        <span class="ic" aria-hidden="true">👸</span>
+        <span><b>New Queen</b><small>${jellyGain() < 1 ? `Make ${fmt(JELLY_AT)} honey in this colony to unlock` : `Start a new colony for +${jellyGain()} royal jelly (+10% honey each)`}</small></span>
+        <span class="own">${S.jelly}</span></button>`;
+  }
+  if (html !== lastHtml && !pressing) { $('list').innerHTML = html; lastHtml = html; }   // never swap buttons mid-press, or the tap is lost
+  const m = mission(), [have, need] = misProg(m), done = have >= need;
+  $('goal').textContent = misText(m);
+  $('goalP').textContent = done ? `Reward: ${fmt(misReward())} honey` : `${fmt(Math.min(have, need))} / ${fmt(need)}`;
+  $('goalBar').style.width = Math.min(100, have/need*100) + '%';
+  $('claim').disabled = !done;
+  const ready = GENS.filter(upReady).length;
+  $('pollen').textContent = S.pollen;
+  const ps = Math.ceil(POLLEN_EVERY - S.pt); $('pnext').textContent = `${Math.floor(ps/60)}:${String(ps%60).padStart(2,'0')}`;
+  $('boosts').textContent = BOOSTS.filter(x => x.d && on(x.id)).map(x => x.n).join(' · ');
+  $('boosts').className = $('boosts').textContent ? 'boost' : '';
+  $('tPol').textContent = S.pollen ? `Pollen (${S.pollen})` : 'Pollen';
+  $('tUp').textContent = ready ? `Upgrades (${ready})` : 'Upgrades';
+  scene();
+  const tip = S.taps < 10 ? [1, 'Tap the hive to collect honey!'] : !owned(GENS[0]) && !owned(GENS[1]) ? [2, S.honey < 15 ? 'Keep tapping: a Worker Bee costs 15 honey' : 'Buy a Worker Bee: it makes honey for you'] : S.mi < 2 && done ? [3, 'Goal complete: claim your reward below'] : [0, ''];
+  document.body.dataset.tip = tip[0]; $('tip').textContent = tip[1];
+  $('prest').textContent = S.jelly ? `Royal jelly: ${S.jelly} (+${S.jelly*10}% honey)` : 'Tip: every 25 of a building doubles its output.';
+}
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.g) { const g = GENS[b.dataset.g], n = +b.dataset.n, c = cost(g,n); if (S.honey >= c) { S.honey -= c; S.own[g.id] = owned(g) + n; sfx.buy(); } }
+  else if (b.dataset.b) { const x = BOOSTS.find(y => y.id === b.dataset.b); if (S.pollen >= x.c) { S.pollen -= x.c; if (x.d) S.bst[x.id] = Math.max(Date.now(), S.bst[x.id] || 0) + x.d*1000; else earn(rate()*1800); sfx.gold(); } }
+  else if (b.dataset.p) { const x = PERMS.find(y => y.id === b.dataset.p); if (lvl(x.id) < x.max && S.pollen >= permCost(x)) { S.pollen -= permCost(x); S.perm[x.id] = lvl(x.id) + 1; sfx.gold(); } }
+  else if (b.dataset.u) { const g = GENS.find(x => x.id === b.dataset.u), c = upCost(g); if (upReady(g) && S.honey >= c) { S.honey -= c; S.up[g.id] = tier(g) + 1; sfx.claim(); } }
+  else if (b.id === 'glove') { const c = gloveCost(); if (S.honey >= c) { S.honey -= c; S.glove++; sfx.buy(); } }
+  else if (b.id === 'queen') {
+    const j = jellyGain();
+    return modal('New Queen?', `Your colony resets, but you keep ${S.jelly + j} royal jelly for +${(S.jelly+j)*10}% honey forever.`, () => Object.assign(S, {honey:0, run:0, own:{}, up:{}, glove:0, jelly:S.jelly + j}), 'Crown her');
+  }
+  render(); save();
+  const sel = b.dataset.g ? `[data-g="${b.dataset.g}"]` : b.dataset.u ? `[data-u="${b.dataset.u}"]` : '#' + b.id;
+  const nb = $('list').querySelector(b.dataset.b ? `[data-b="${b.dataset.b}"]` : b.dataset.p ? `[data-p="${b.dataset.p}"]` : sel); if (nb) replay(nb, 'flash');
+});
+
+const pop = (txt, el, e) => {
+  const r = el.getBoundingClientRect(), p = document.createElement('div');
+  p.className = 'pop'; p.textContent = txt;
+  p.style.left = ((e.clientX || r.left + r.width/2) - 20) + 'px'; p.style.top = ((e.clientY || r.top + r.height/2) - 20) + 'px';
+  document.body.appendChild(p); setTimeout(() => p.remove(), 900);
+};
+const sparks = e => {
+  const r = $('hive').getBoundingClientRect(), x = e.clientX || r.left + r.width/2, y = e.clientY || r.top + r.height/2;
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('div'), a = Math.random()*Math.PI*2, d = 50 + Math.random()*60;
+    s.className = 'spark'; s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(a)*d + 'px'); s.style.setProperty('--dy', Math.sin(a)*d + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 700);
+  }
+};
+const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+$('hive').addEventListener('click', e => { const v = clickVal(); earn(v); S.taps++; sfx.tap(); pop('+' + fmt(v), $('hive'), e); sparks(e); replay($('hive'), 'squash'); replay(document.querySelector('.big'), 'bump'); render(); });
+
+$('claim').onclick = e => {
+  const m = mission(), [have, need] = misProg(m); if (have < need) return;
+  const v = misReward(); earn(v); S.mi++; sfx.claim(); pop('+' + fmt(v), $('claim'), e); render(); save();
+};
+
+// golden bee: shows up every 45 to 90 s for 9 s. At Full Launch this is where a rewarded ad can double the bonus.
+const gold = $('gold');
+const goldBonus = () => Math.max(25, rate()*120 + clickVal()*10) * (1 + .5*lvl('lucky'));
+function goldSpawn(){
+  if (document.hidden || !$('modal').hidden) return setTimeout(goldSpawn, 5000);
+  gold.style.left = (10 + Math.random()*(innerWidth - 90)) + 'px';
+  gold.style.top = (80 + Math.random()*Math.max(0, innerHeight - 180)) + 'px';
+  gold.hidden = false;
+  const hide = setTimeout(() => { gold.hidden = true; setTimeout(goldSpawn, 45000 + Math.random()*45000); }, 9000);
+  gold.onclick = e => { clearTimeout(hide); const v = goldBonus(); earn(v); sfx.gold(); pop('+' + fmt(v), gold, e); gold.hidden = true; render(); save(); setTimeout(goldSpawn, 45000 + Math.random()*45000); };
+}
+setTimeout(goldSpawn, 30000);
+const muteLabel = () => { $('mute').textContent = S.mute ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', S.mute); };
+$('mute').onclick = () => { S.mute = !S.mute; muteLabel(); save(); };
+muteLabel();
+
+const setTab = t => { tab = t; $('tBuild').setAttribute('aria-pressed', t === 'build'); $('tUp').setAttribute('aria-pressed', t === 'up'); $('tPol').setAttribute('aria-pressed', t === 'pollen'); render(); };
+$('tPol').onclick = () => setTab('pollen');
+$('tBuild').onclick = () => setTab('build');
+$('tUp').onclick = () => setTab('up');
+$('amts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; amt = b.dataset.n === 'max' ? 'max' : +b.dataset.n; for (const x of $('amts').children) x.setAttribute('aria-pressed', x === b); render(); });
+
+// game loop: earns only while visible; time hidden or closed is paid by the offline rules (50%, 8 h cap)
+let prev = performance.now(), hiddenAt = Date.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(1, (now - prev)/1000); prev = now;
+  if (!document.hidden) { earn(rate() * dt); S.pt += dt; if (S.pt >= POLLEN_EVERY) { S.pt -= POLLEN_EVERY; S.pollen++; sfx.gold(); replay($('pollen'), 'bump'); save(); } }
+  render();
+}, 100);
+setInterval(save, 5000);
+addEventListener('pagehide', save);
+
+// welcome back: offline earnings first, then the daily bonus
+const localDay = d => `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function daily(){
+  const today = localDay(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
+  if (S.day === today || !S.taps) return;   // a brand-new player sees the hive first; the bonus starts next visit
+  S.streak = S.day === localDay(y) ? S.streak + 1 : 1; S.day = today;
+  const bonus = Math.max(100, rate()*600) * Math.min(S.streak, 7);   // 10 min of production per streak day, capped at 7
+  modal(`Day ${S.streak} bonus!`, `Come back every day for a bigger bonus. Today: ${fmt(bonus)} honey.`, () => earn(bonus));
+}
+function welcome(sec){
+  const away = Math.min(OFFLINE_CAP, sec), off = rate() * away * (OFFLINE_RATE + .1*lvl('naps'));
+  if (off >= 1 && away > 60 && $('modal').hidden) modal('Welcome back!', `Your bees made ${fmt(off)} honey while you were away.`, () => { earn(off); daily(); });
+  else { if (away > 0) earn(off); if ($('modal').hidden) daily(); }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); save(); Portal.gameplayStop(); }
+  else { prev = performance.now(); welcome((Date.now() - hiddenAt)/1000); Portal.gameplayStart(); }
+});
+welcome((Date.now() - S.last)/1000);
+
+render();
+Portal.loadingDone(); Portal.gameplayStart();
+}
+</script>
+</body>
+</html>

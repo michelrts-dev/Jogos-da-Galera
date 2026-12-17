@@ -1,0 +1,15 @@
+{
+  "name": "fio-diario",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build:puzzles": "node scripts/build-puzzles.js",
+    "report": "node scripts/gen-report.js",
+    "e2e": "node e2e/win.cjs && node e2e/features.cjs",
+    "package": "scripts/package.sh itch && scripts/package.sh newgrounds && scripts/package.sh crazygames",
+    "check:publish": "npm run package && node e2e/publish.cjs",
+    "media": "npm run package && node scripts/media.cjs",
+    "launch": "node scripts/launch.js"
+  }
+}

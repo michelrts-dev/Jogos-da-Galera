@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fio</title>
+  <style>
+    /* Tema: linha de costura. Fundo de base de corte verde, tabuleiro de tecido cru desenhado no canvas. */
+    :root { font-family: system-ui, sans-serif; --mat: #1f4d43; --ink: #1c2b27; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--mat); color: #fff; }
+    /* Pedido do CrazyGames: toque longo ou duplo não seleciona a página nem abre a lupa. */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    textarea { -webkit-user-select: text; user-select: text; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+    header { position: fixed; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; z-index: 1; }
+    h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #clock { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 4px; }
+    button { font: inherit; font-weight: 600; min-width: 48px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+    button.icon { padding: 0; background: transparent; color: #fff; font-size: 22px; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button:focus-visible { outline: 3px solid #f2c94c; outline-offset: 2px; }
+    #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 76px; display: flex; align-items: center; justify-content: center; z-index: 1; }
+    #result { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 420px; margin: 0 auto; padding: 16px 20px; border-radius: 16px; background: #fff; color: var(--ink); text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); z-index: 2; animation: rise 0.35s ease-out; }
+    @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+      #result { left: auto; right: 24px; top: 72px; bottom: auto; width: min(320px, calc((100vw - 100vh + 164px) / 2 - 40px)); }
+    }
+    @keyframes rise { from { opacity: 0; translate: 0 12px; } }
+    #result h2 { margin: 0.2em 0; font-size: 28px; }
+    #result p { margin: 0.4em 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    #share { background: var(--mat); color: #fff; }
+    dialog { max-width: min(92vw, 420px); padding: 20px; border: 0; border-radius: 16px; color: var(--ink); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+    dialog h2 { margin: 0 0 8px; font-size: 22px; }
+    dialog button { display: block; width: 100%; margin: 8px 0; background: #e7efec; }
+    #archive-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 50vh; overflow: auto; }
+    #archive-list button { margin: 0; }
+    textarea { box-sizing: border-box; width: 100%; font: 16px system-ui, sans-serif; }
+    #goal { position: fixed; left: 12px; right: 12px; bottom: 76px; margin: 0; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.3; pointer-events: none; z-index: 1; }
+    #toast { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; padding: 10px 18px; border-radius: 999px; background: var(--ink); color: #fff; z-index: 3; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title"></h1>
+    <span id="clock">0:00</span>
+    <button id="mute" class="icon"></button>
+    <button id="menu-btn" class="icon" data-label="menu">☰</button>
+  </header>
+  <canvas id="mat" aria-hidden="true"></canvas>
+  <canvas id="board" tabindex="0"></canvas>
+  <p id="goal" role="status" hidden></p>
+  <div id="bar"><button id="hint"></button></div>
+  <section id="result" hidden aria-live="polite">
+    <h2 data-t="solved"></h2>
+    <p id="r-stats"></p>
+    <p id="r-streak"></p>
+    <p id="r-countdown"></p>
+    <div class="row"><button id="share" data-t="share"></button><button id="r-next"></button></div>
+  </section>
+  <dialog id="menu">
+    <button data-go="daily" data-t="today"></button>
+    <button data-go="free" data-t="freePlay"></button>
+    <button data-go="archive" data-t="archive"></button>
+    <button class="close" data-t="close"></button>
+  </dialog>
+  <dialog id="archive">
+    <h2 data-t="archive"></h2>
+    <p id="archive-note"></p>
+    <div id="archive-list"></div>
+    <button class="close" data-t="close"></button>
+  </dialog>
+  <dialog id="manual">
+    <p data-t="copyManual"></p>
+    <textarea readonly rows="5"></textarea>
+    <button class="close" data-t="close"></button>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
